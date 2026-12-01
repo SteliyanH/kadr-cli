@@ -20,7 +20,14 @@ container without decoding a frame, so a long file takes a moment.
 
 ## Install
 
-Needs macOS 14 and Xcode 26 (Swift 6.2).
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install steliyanh/kadr/kadr
+```
+
+Homebrew builds it from source, so it needs macOS 14 and Xcode 26 (Swift 6.2),
+as building it yourself does:
 
 ```sh
 git clone https://github.com/SteliyanH/kadr-cli.git
