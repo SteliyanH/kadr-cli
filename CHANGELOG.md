@@ -4,6 +4,23 @@ All notable changes to kadr-cli are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **`kadr render <file>`** exports a video described in a file. It takes two
+  kinds:
+  - **A project file** (`"kadr": 1`): JSON for writing by hand, by a script or
+    by an agent. Times are in seconds, paths are relative to the file, and each
+    key maps onto one kadr modifier. Reading is strict: an unknown key, a wrong
+    type or a missing file is an error at its place, such as `clips[0]: unknown
+    key "trimm". Did you mean "trim"?`. The format is in docs/project-file.md.
+  - **A kadr-persistence document**, including a Kadr Studio project. It
+    renders exactly as the app would. Media that isn't at the path the document
+    names is found by file name next to the document or in a `--media` folder.
+- **`kadr render --check`** reads the file and finds its media without
+  rendering, then says what would be rendered.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

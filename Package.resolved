@@ -1,13 +1,22 @@
 {
-  "originHash" : "35ff7b2916a4cf1b2a68f813742ef87a623a09ef29d342e173fb3244ec5dd58a",
+  "originHash" : "3e9c86c4b8a3a0e98e3748d06e63505040bc9a243beb2d7385eb3df229d31759",
   "pins" : [
     {
       "identity" : "kadr",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SteliyanH/kadr.git",
       "state" : {
-        "revision" : "a2723b15ceadcccd48ea25d5eec70452014c978f",
-        "version" : "1.3.0"
+        "revision" : "396f80d373ed34c6ac5b5e692318920175327bf6",
+        "version" : "1.3.1"
+      }
+    },
+    {
+      "identity" : "kadr-persistence",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SteliyanH/kadr-persistence.git",
+      "state" : {
+        "revision" : "8324a92ee0a56a2323fe38db497f561fce89341a",
+        "version" : "0.6.1"
       }
     },
     {

@@ -24,4 +24,5 @@ jobs:
           swift build -c release
           .build/release/kadr --version
           .build/release/kadr inspect --help > /dev/null
+          .build/release/kadr render --help > /dev/null
           .build/release/kadr thumb --help > /dev/null

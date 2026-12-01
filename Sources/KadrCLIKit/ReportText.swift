@@ -113,6 +113,9 @@ enum Format {
         return text
     }
 
+    /// A number as someone would write it in a file: `2`, `0.5`, `0.25`.
+    static func plain(_ value: Double) -> String { rate(value) }
+
     static func bitRate(_ bitsPerSecond: Double) -> String {
         bitsPerSecond >= 1_000_000
             ? String(format: "%.1f Mbit/s", bitsPerSecond / 1_000_000)

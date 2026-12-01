@@ -9,7 +9,9 @@ let package = Package(
         .executable(name: "kadr", targets: ["KadrCLI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.0"),
+        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.1"),
+        // Pre-1.0, so a minor may break: .upToNextMinor, as its README asks.
+        .package(url: "https://github.com/SteliyanH/kadr-persistence.git", .upToNextMinor(from: "0.6.1")),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0"),
     ],
     targets: [
@@ -19,6 +21,7 @@ let package = Package(
             name: "KadrCLIKit",
             dependencies: [
                 .product(name: "Kadr", package: "kadr"),
+                .product(name: "KadrPersistence", package: "kadr-persistence"),
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -37,6 +40,7 @@ let package = Package(
             dependencies: [
                 "KadrCLIKit",
                 .product(name: "Kadr", package: "kadr"),
+                .product(name: "KadrPersistence", package: "kadr-persistence"),
             ]
         ),
     ]

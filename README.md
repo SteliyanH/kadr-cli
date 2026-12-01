@@ -73,6 +73,55 @@ removed. A field the file doesn't record (a colour tag, the bits per component)
 is left out rather than guessed. The fields are documented on
 [`MediaReport`](Sources/KadrCLIKit/MediaReport.swift).
 
+## `kadr render <file>`
+
+Exports a video described in a file:
+
+```console
+$ cat recap.kadr.json
+{
+  "kadr": 1,
+  "preset": "reelsAndShorts",
+  "clips": [
+    {"video": "clips/beach.mov", "trim": [2, 8]},
+    {"transition": "dissolve", "duration": 0.5},
+    {"video": "clips/sunset.mov", "speed": 0.5, "filters": ["mono"]}
+  ],
+  "overlays": [{"text": "Day one", "size": 120, "weight": "bold", "position": [0.5, 0.8], "during": [0, 3]}],
+  "audio": [{"audio": "music.m4a", "volume": 0.6, "fadeOut": 2}]
+}
+$ kadr render recap.kadr.json
+recap.mp4  1080×1920  0:13.50  9.4 MB
+```
+
+It takes two kinds of file:
+
+- **A project file** (`"kadr": 1`), written by hand, by a script or by an
+  agent. Times are seconds and paths are relative to the file. Each key maps
+  onto one kadr modifier. A key kadr doesn't know is an error at its place
+  (`clips[0]: unknown key "trimm". Did you mean "trim"?`), never silently
+  ignored. Every key is listed in [docs/project-file.md](docs/project-file.md).
+- **A document an app saved with
+  [kadr-persistence](https://github.com/SteliyanH/kadr-persistence)**, including
+  a Kadr Studio project. It renders exactly as the app would, keyframes and
+  all. A document made on an iPhone names media paths inside the app, so a file
+  that isn't at its path is looked for by name next to the document and in each
+  `--media` folder. Anything still missing is listed in one error.
+
+Options:
+
+- `-o, --output`: the MP4 to write. Defaults to `<name>.mp4` in the current
+  directory.
+- `--check`: read the file and find its media, then say what would be
+  rendered, without rendering. It's quick, so a script or an agent can run it
+  after every edit.
+- `--media <folder>`: where to look for a document's media. Repeatable.
+- `--images <folder>`: where a document's images are kept. Defaults to the
+  document's folder.
+
+The line printed at the end is read back from the written file, not taken from
+the request.
+
 ## `kadr thumb <file> --at <time>`
 
 ```console
@@ -92,7 +141,6 @@ be seconds away), and upright, so a portrait clip gives a portrait image.
 
 ## Planned
 
-- `kadr render`: export a composition from a project file.
 - `kadr-mcp`: the same tools for agents, as an MCP server.
 
 ## Contributing
