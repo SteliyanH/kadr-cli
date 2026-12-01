@@ -14,6 +14,12 @@ public enum CLIError: Error, Equatable, CustomStringConvertible {
     case unsupportedImageFormat(String)
     case invalidWidth(Int)
     case cannotWrite(String)
+    /// A mistake in a render file, at a place such as `clips[2].trim`.
+    case invalidProject(String, problem: String)
+    /// Media a document names that isn't on this Mac.
+    case missingMedia([String])
+    case notAProject(String)
+    case renderFailed(String)
 
     public var description: String {
         switch self {
@@ -33,6 +39,15 @@ public enum CLIError: Error, Equatable, CustomStringConvertible {
             "\(width) is not a usable width."
         case .cannotWrite(let path):
             "Could not write \(path)."
+        case .invalidProject(let place, let problem):
+            "\(place): \(problem)"
+        case .missingMedia(let files):
+            "Can't find " + (files.count == 1 ? files[0] : "\(files.count) files:\n" + files.map { "  \($0)" }.joined(separator: "\n"))
+                + "\nPut them next to the document, or pass the folder they are in with --media."
+        case .notAProject(let path):
+            "\(path) isn't something kadr can render: expected a kadr project file (with \"kadr\": 1) or a kadr-persistence document (with \"schema\" and \"video\")."
+        case .renderFailed(let reason):
+            "The render failed: \(reason)"
         }
     }
 }
