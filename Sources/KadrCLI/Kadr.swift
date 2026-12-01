@@ -8,7 +8,7 @@ struct KadrCommand: AsyncParsableCommand {
         commandName: "kadr",
         abstract: "Inspect, render and take frames from video, with kadr.",
         version: kadrCLIVersion,
-        subcommands: [Inspect.self, Render.self, Thumb.self]
+        subcommands: [Inspect.self, Render.self, Thumb.self, MCP.self]
     )
 }
 
@@ -129,5 +129,26 @@ struct Render: AsyncParsableCommand {
         var name = input.deletingPathExtension()
         if name.pathExtension == "kadr" { name = name.deletingPathExtension() }
         return name.lastPathComponent + ".mp4"
+    }
+}
+
+struct MCP: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "mcp",
+        abstract: "Serve these commands to an AI agent, as an MCP server on standard input and output.",
+        discussion: """
+            Agents start it themselves; add it once. For Claude Code: \
+            claude mcp add kadr -- kadr mcp. The tools are inspect, thumb (which returns \
+            the frames as images, so the agent can see them), render and \
+            project_file_format. Paths that aren't absolute are relative to the folder \
+            the agent starts the server in.
+            """
+    )
+
+    func run() async throws {
+        let server = MCPServer()
+        await server.serve(lines: FileHandle.standardInput.bytes.lines) { line in
+            FileHandle.standardOutput.write(Data((line + "\n").utf8))
+        }
     }
 }
