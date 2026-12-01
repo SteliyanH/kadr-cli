@@ -139,9 +139,61 @@ be seconds away), and upright, so a portrait clip gives a portrait image.
   directory.
 - `-w, --width`: scale to this many pixels wide, keeping the shape.
 
-## Planned
+## `kadr mcp`: the tools for AI agents
 
-- `kadr-mcp`: the same tools for agents, as an MCP server.
+`kadr mcp` serves these commands to an agent such as Claude Code, Codex or
+Cursor, as a [Model Context Protocol](https://modelcontextprotocol.io) server.
+The agent can then make a video and check it by looking at it: it writes a
+project file, checks it, renders it, then looks at frames of the result.
+
+Add it once. For Claude Code:
+
+```sh
+claude mcp add kadr -- kadr mcp
+```
+
+Other clients take the command `kadr` with the argument `mcp`. An app that
+doesn't search your PATH, such as a desktop app, needs the full path, which
+`which kadr` prints: `/opt/homebrew/bin/kadr` for a Homebrew install on Apple
+silicon.
+
+| Tool | What it does |
+|---|---|
+| `inspect` | The `kadr inspect` report, or its JSON |
+| `thumb` | Returns up to 16 frames as images, so the agent can see them. It can also save one to a file. |
+| `render` | Renders a project file or document, sending progress as it goes. `check: true` checks it without rendering. |
+| `project_file_format` | The [project file reference](docs/project-file.md), which the agent reads before writing a project file |
+
+Paths are absolute, or relative to the folder the agent starts the server in,
+usually the project it's working on. A tool's mistake comes back as the
+sentence the command would print, such as `arguments.at: "soon" is not a time`,
+so the agent can correct itself.
+
+Asked for "the first 2 seconds of `clips/bars.mp4`, a dissolve, then seconds 2
+to 3.5 in black and white, with the title Hello near the top", Claude Code
+called `project_file_format`, `inspect` on the clip, wrote this file, called
+`render` with `check: true`, then rendered:
+
+```json
+{
+  "kadr": 1,
+  "preset": "tiktok",
+  "clips": [
+    { "video": "clips/bars.mp4", "trim": [0, 2] },
+    { "transition": "dissolve", "duration": 0.5 },
+    { "video": "clips/bars.mp4", "trim": [2, 3.5], "filters": ["mono"] }
+  ],
+  "overlays": [
+    { "text": "Hello", "size": 140, "weight": "bold", "shadow": true,
+      "position": [0.5, 0.12], "during": [0, 2] }
+  ]
+}
+```
+
+It then called `thumb` at 0.5, 1.75 and 2.5 seconds and read the frames back.
+At 1.75 s, colour and grey were blended and the title was still on screen,
+because the dissolve ends at 2 s. At 2.5 s the frame was fully black and white,
+with no title.
 
 ## Contributing
 

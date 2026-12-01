@@ -26,3 +26,16 @@ jobs:
           .build/release/kadr inspect --help > /dev/null
           .build/release/kadr render --help > /dev/null
           .build/release/kadr thumb --help > /dev/null
+
+      # What an MCP client sees first: an answer to initialize and the tool list,
+      # one JSON message per line on standard output.
+      - name: MCP server answers over stdio
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | .build/release/kadr mcp > mcp.out
+          cat mcp.out
+          # Requests run concurrently, so replies are matched by id, not order.
+          python3 -c "import json; m={r['id']: r for r in map(json.loads, open('mcp.out'))}; assert m[1]['result']['serverInfo']['name']=='kadr'; assert [t['name'] for t in m[2]['result']['tools']]==['inspect','thumb','render','project_file_format']"
