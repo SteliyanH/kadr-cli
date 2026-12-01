@@ -2,7 +2,7 @@ import Foundation
 
 /// The tool's version, which `kadr --version` prints. A test keeps it equal to
 /// the newest release in CHANGELOG.md.
-public let kadrCLIVersion = "0.2.0"
+public let kadrCLIVersion = "0.3.0"
 
 /// Failures the commands report in a sentence, without a stack of framework errors.
 public enum CLIError: Error, Equatable, CustomStringConvertible {
