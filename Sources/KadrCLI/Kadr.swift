@@ -6,9 +6,9 @@ import KadrCLIKit
 struct KadrCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "kadr",
-        abstract: "Inspect video files, and export frames, with kadr.",
+        abstract: "Inspect, render and take frames from video, with kadr.",
         version: kadrCLIVersion,
-        subcommands: [Inspect.self, Thumb.self]
+        subcommands: [Inspect.self, Render.self, Thumb.self]
     )
 }
 
@@ -70,5 +70,64 @@ struct Thumb: AsyncParsableCommand {
         while time.hasSuffix("0") { time.removeLast() }
         if time.hasSuffix(".") { time.removeLast() }
         return "\(input.deletingPathExtension().lastPathComponent)-\(time)s.png"
+    }
+}
+
+struct Render: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Export a video described in a file.",
+        discussion: """
+            Takes a project file written by hand or by a script ("kadr": 1, documented \
+            in docs/project-file.md), or a document an app saved with kadr-persistence, \
+            including a Kadr Studio project. A document's media is looked for at the \
+            paths it names, then by file name next to the document and in each --media \
+            folder, so a project made on an iPhone renders on a Mac.
+            """
+    )
+
+    @Argument(help: "The project file or document.", completion: .file())
+    var file: String
+
+    @Option(name: .shortAndLong, help: "The MP4 to write. Defaults to <name>.mp4 here.", completion: .file())
+    var output: String?
+
+    @Option(name: .customLong("media"), help: "A folder to find a document's media in. Repeatable.", completion: .directory)
+    var mediaFolders: [String] = []
+
+    @Option(help: "The folder a document's images are kept in. Defaults to the document's folder.", completion: .directory)
+    var images: String?
+
+    @Flag(help: "Read the file and find its media, then say what would be rendered, without rendering.")
+    var check = false
+
+    func run() async throws {
+        let input = URL(fileURLWithPath: file)
+        let loaded = try await RenderSource.load(
+            input, as: file,
+            media: mediaFolders.map { URL(fileURLWithPath: $0) },
+            images: images.map { URL(fileURLWithPath: $0) }
+        )
+        if check {
+            print(Renderer.summary(of: loaded.video, kind: loaded.kind))
+            return
+        }
+
+        let path = output ?? defaultName(for: input)
+        let showProgress = isatty(fileno(stderr)) != 0
+        let url = try await Renderer.render(loaded.video, to: URL(fileURLWithPath: path)) { fraction in
+            guard showProgress else { return }
+            FileHandle.standardError.write(Data(String(format: "\rRendering %3.0f%%", fraction * 100).utf8))
+        }
+        if showProgress { FileHandle.standardError.write(Data("\r\u{1B}[K".utf8)) }
+
+        // The file as written, the same way `kadr inspect` reads it.
+        print(Renderer.resultLine(try await Inspector.inspect(url, as: path)))
+    }
+
+    /// `project.kadr.json` gives `project.mp4`, in the current directory.
+    func defaultName(for input: URL) -> String {
+        var name = input.deletingPathExtension()
+        if name.pathExtension == "kadr" { name = name.deletingPathExtension() }
+        return name.lastPathComponent + ".mp4"
     }
 }
