@@ -4,6 +4,24 @@ All notable changes to kadr-cli are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- **`kadr mcp`** serves the commands to AI agents, as a Model Context
+  Protocol server on standard input and output. Add it to Claude Code with
+  `claude mcp add kadr -- kadr mcp`. It offers four tools:
+  - `inspect`: the report, or its JSON.
+  - `thumb`: up to 16 exact frames returned as images, so the agent can see
+    what it rendered. It can also save one to a file.
+  - `render`: renders a project file or document, with progress
+    notifications. `check: true` checks it without rendering.
+  - `project_file_format`: the project file reference, built into the
+    binary.
+
+  A tool's mistake comes back as the sentence the command prints, at its
+  place, so the agent can correct itself. Cancelling a request stops it.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
