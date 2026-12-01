@@ -23,7 +23,9 @@ container without decoding a frame, so a long file takes a moment.
 With [Homebrew](https://brew.sh):
 
 ```sh
-brew install steliyanh/kadr/kadr
+brew tap steliyanh/kadr
+brew trust --tap steliyanh/kadr     # Homebrew asks you to trust a tap that isn't its own
+brew install kadr
 ```
 
 Homebrew builds it from source, so it needs macOS 14 and Xcode 26 (Swift 6.2),
