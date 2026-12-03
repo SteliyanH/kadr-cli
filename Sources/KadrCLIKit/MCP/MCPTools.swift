@@ -67,8 +67,10 @@ extension MCPServer {
                 Export a video described in a JSON file to MP4. The file is a kadr project file \
                 (call project_file_format before writing one) or a document an app saved with \
                 kadr-persistence. With check: true, reads the file and finds its media without \
-                rendering, and says what would be rendered; any mistake comes back at its place, \
-                such as "clips[2].speed: 8 is outside 0.25…4". Check first: a render takes a while. \
+                rendering, and says what would be rendered and anything that will make the result \
+                differ, with a fix (a 60 fps clip in a 30 fps export, HDR made SDR); any mistake \
+                comes back at its place, such as "clips[2].speed: 8 is outside 0.25…4". Check \
+                first: a render takes a while. \
                 Afterwards, look at the result with thumb.
                 """,
             "inputSchema": [
@@ -214,8 +216,9 @@ extension MCPServer {
         let input = url(path)
         let loaded = try await RenderSource.load(input, as: path, media: media.map(url), images: images.map(url))
         if check {
-            return [Self.text(Renderer.summary(of: loaded.video, kind: loaded.kind))]
+            return [Self.text(await Renderer.check(loaded.video, kind: loaded.kind))]
         }
+        let warnings = await Renderer.diagnostics(of: loaded.video, includingNotes: false)
 
         let target = output.map(url) ?? Self.defaultOutput(for: input)
         // Progress goes out in order, and all of it before the result.
@@ -236,7 +239,9 @@ extension MCPServer {
         }
 
         let report = try await Inspector.inspect(target, as: output ?? target.path)
-        return [Self.text("Rendered \(Renderer.resultLine(report))\n\n\(report.text)")]
+        var text = "Rendered \(Renderer.resultLine(report))\n\n\(report.text)"
+        if !warnings.isEmpty { text += "\n\nWarnings:\n" + warnings.joined(separator: "\n") }
+        return [Self.text(text)]
     }
 
     /// `holiday.kadr.json` gives `holiday.mp4`, next to it.

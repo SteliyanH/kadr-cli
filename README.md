@@ -113,8 +113,22 @@ Options:
 - `-o, --output`: the MP4 to write. Defaults to `<name>.mp4` in the current
   directory.
 - `--check`: read the file and find its media, then say what would be
-  rendered, without rendering. It's quick, so a script or an agent can run it
-  after every edit.
+  rendered and anything that will make the result differ from what the file
+  asks for, each with a fix. It's quick, so a script or an agent can run it
+  after every edit:
+
+  ```console
+  $ kadr render recap.kadr.json --check
+  project file: 2 clips, 1 overlay, 1 audio track, 1080×1920 at 30 fps, 0:13.50
+  warning [frameRateDowngrade] clip [0]: beach.mov is 59.94 fps and the export is 30 fps, so frames are dropped and motion is less smooth. Fix: …
+  info [filterPreRender] clip [2]: This clip's filters are rendered in a pass of their own before the export, which costs one extra encode.
+  ```
+
+  The checks are kadr's
+  [`Video.diagnose()`](https://steliyanh.github.io/kadr/articles/Diagnostics.md).
+  `clip [2]` is `clips[2]` in a project file, and a fix is written as the kadr
+  Swift modifier, which names the project file key to use. Without `--check`,
+  warnings are printed to standard error before rendering.
 - `--media <folder>`: where to look for a document's media. Repeatable.
 - `--images <folder>`: where a document's images are kept. Defaults to the
   document's folder.

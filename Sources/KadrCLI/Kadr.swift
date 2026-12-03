@@ -97,7 +97,7 @@ struct Render: AsyncParsableCommand {
     @Option(help: "The folder a document's images are kept in. Defaults to the document's folder.", completion: .directory)
     var images: String?
 
-    @Flag(help: "Read the file and find its media, then say what would be rendered, without rendering.")
+    @Flag(help: "Read the file and find its media, then say what would be rendered and anything that will make it differ, without rendering.")
     var check = false
 
     func run() async throws {
@@ -108,8 +108,13 @@ struct Render: AsyncParsableCommand {
             images: images.map { URL(fileURLWithPath: $0) }
         )
         if check {
-            print(Renderer.summary(of: loaded.video, kind: loaded.kind))
+            print(await Renderer.check(loaded.video, kind: loaded.kind))
             return
+        }
+
+        // Warnings go to standard error, so the result line stays the only output.
+        for line in await Renderer.diagnostics(of: loaded.video, includingNotes: false) {
+            FileHandle.standardError.write(Data((line + "\n").utf8))
         }
 
         let path = output ?? defaultName(for: input)

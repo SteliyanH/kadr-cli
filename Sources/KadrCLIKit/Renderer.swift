@@ -38,7 +38,23 @@ public enum Renderer {
         return "\(report.file)\(size)  \(Format.duration(report.duration))  \(Format.bytes(report.bytes))"
     }
 
-    /// What `--check` prints: what would be rendered, without rendering it.
+    /// What kadr's `Video.diagnose()` finds, one line each: anything that will make
+    /// the render differ from what the file asks for, with a fix. `clip [2]` is
+    /// `clips[2]` in a project file. Notes (`info`) are left out unless asked for.
+    public static func diagnostics(of video: Video, includingNotes: Bool) async -> [String] {
+        await video.diagnose()
+            .filter { includingNotes || $0.severity >= .warning }
+            .map(\.description)
+    }
+
+    /// `--check`'s whole answer: the summary, then what `diagnose()` found.
+    public static func check(_ video: Video, kind: RenderSource.Kind) async -> String {
+        let found = await diagnostics(of: video, includingNotes: true)
+        return ([summary(of: video, kind: kind)] + (found.isEmpty ? ["No problems found."] : found))
+            .joined(separator: "\n")
+    }
+
+    /// What `--check` prints first: what would be rendered, without rendering it.
     public static func summary(of video: Video, kind: RenderSource.Kind) -> String {
         let size = video.preset.resolution
         let clips = video.clips.filter { !($0 is Transition) }.count

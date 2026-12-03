@@ -179,7 +179,11 @@ struct MCPToolTests {
             """)
 
         let check = try await workspace.call("render", ["path": "clip.kadr.json", "check": true])
-        #expect(texts(check) == ["project file: 2 clips, 320×240 at 10 fps, 0:02.00"])
+        // The summary, then what diagnose() found: the 320×96 clips are cropped to
+        // fill 320×240, and the filtered one costs an extra encode.
+        let lines = try #require(texts(check).first).components(separatedBy: "\n")
+        #expect(lines.first == "project file: 2 clips, 320×240 at 10 fps, 0:02.00")
+        #expect(lines.dropFirst().map { $0.components(separatedBy: " clip ").first } == ["info [aspectFillCrop]", "info [filterPreRender]"])
         #expect(!FileManager.default.fileExists(atPath: workspace.folder.appendingPathComponent("clip.mp4").path))
 
         let sent = Sent()
@@ -199,6 +203,27 @@ struct MCPToolTests {
         }
         #expect(progress.last == 100)
         #expect(progress == progress.sorted() && Set(progress).count == progress.count)
+    }
+
+    @Test func checkSaysWhenThereIsNothingToReport() async throws {
+        let workspace = try await Workspace.make()
+        try workspace.write("p.kadr.json", #"{"kadr": 1, "preset": {"width": 320, "height": 96, "fps": 10}, "clips": [{"video": "a.mov"}]}"#)
+        let check = try await workspace.call("render", ["path": "p.kadr.json", "check": true])
+        #expect(texts(check) == ["project file: 1 clip, 320×96 at 10 fps, 0:01.00\nNo problems found."])
+    }
+
+    @Test func renderListsWarnings() async throws {
+        let workspace = try await Workspace.make()
+        let sixty = try await Fixtures.movie(times: Fixtures.times(fps: 60, to: 1), duration: 1)
+        try FileManager.default.moveItem(at: sixty, to: workspace.folder.appendingPathComponent("sixty.mov"))
+        try workspace.write("p.kadr.json", #"{"kadr": 1, "preset": {"width": 320, "height": 96, "fps": 30}, "clips": [{"video": "sixty.mov"}]}"#)
+
+        let check = try #require(texts(try await workspace.call("render", ["path": "p.kadr.json", "check": true])).first)
+        #expect(check.contains("warning [frameRateDowngrade] clip [0]: sixty.mov is 60 fps and the export is 30 fps"))
+
+        let render = try #require(texts(try await workspace.call("render", ["path": "p.kadr.json"])).first)
+        #expect(render.hasPrefix("Rendered "))
+        #expect(render.contains("Warnings:\nwarning [frameRateDowngrade]"))
     }
 
     @Test func renderWithoutATokenSendsNoProgress() async throws {
