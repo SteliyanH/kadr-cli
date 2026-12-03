@@ -9,7 +9,7 @@ let package = Package(
         .executable(name: "kadr", targets: ["KadrCLI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.1"),
+        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.4.0"),
         // Pre-1.0, so a minor may break: .upToNextMinor, as its README asks.
         .package(url: "https://github.com/SteliyanH/kadr-persistence.git", .upToNextMinor(from: "0.6.1")),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0"),
