@@ -4,6 +4,23 @@ All notable changes to kadr-cli are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+
+- **`kadr render --check` says what will make the render differ** from what
+  the file asks for, each with a fix, using kadr 1.4's `Video.diagnose()`.
+  Examples are a 60 fps clip in a 30 fps export, an HDR clip made SDR, a clip
+  cropped by filling a frame of another shape, and the extra encode clip
+  filters cost. With nothing to report it says "No problems found.". A render
+  without `--check` prints the warnings to standard error first.
+- **The MCP `render` tool** returns the same findings with `check: true`, and
+  lists warnings after a render.
+
+### Changed
+
+- Requires kadr 1.4.0.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

@@ -32,7 +32,7 @@ it will do.
 
 ```sh
 kadr render holiday.kadr.json            # writes holiday.mp4
-kadr render holiday.kadr.json --check    # reads it and finds the media, without rendering
+kadr render holiday.kadr.json --check    # finds the media and any problem, without rendering
 ```
 
 - **Times** are seconds: `2`, `0.5`.
