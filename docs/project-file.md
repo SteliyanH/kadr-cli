@@ -143,7 +143,7 @@ A name, for the ones that work without a value, or a name and its value:
 |---|---|---|
 | `center` | Where the anchor point goes: `[x, y]` from the top-left, `0` to `1`, or a name such as `"bottomRight"` | `"center"` |
 | `scale` | `1` is the clip filling the frame | `1` |
-| `rotation` | Degrees, counter-clockwise | `0` |
+| `rotation` | Degrees, clockwise | `0` |
 | `anchor` | The point of the clip that `center` places: `"topLeft"`, `"top"`, `"topRight"`, `"left"`, `"center"`, `"right"`, `"bottomLeft"`, `"bottom"` or `"bottomRight"` | `"center"` |
 
 ## Overlays
