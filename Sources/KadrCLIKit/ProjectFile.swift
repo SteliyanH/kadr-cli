@@ -244,7 +244,7 @@ private struct Reader {
     func transform(_ node: JSONNode) throws -> Transform {
         var object = try node.object()
         let center = try object.optional("center").map(position) ?? .center
-        // Degrees for people; kadr's Transform takes radians, counter-clockwise.
+        // Degrees for people; kadr's Transform takes radians, clockwise.
         let degrees = try object.optional("rotation")?.number() ?? 0
         let scale = try object.optional("scale")?.number(in: 0.01...20, "where 1 is the clip's fitted size") ?? 1
         let anchor = try object.optional("anchor").map(anchor) ?? .center
